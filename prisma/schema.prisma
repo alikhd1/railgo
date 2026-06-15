@@ -1,0 +1,146 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  CUSTOMER
+  EXPERT
+  ADMIN
+}
+
+enum ShippingType {
+  LCL
+  FCL
+}
+
+enum ServiceType {
+  EXPRESS
+  REGULAR
+}
+
+enum OrderStatus {
+  DRAFT
+  PENDING_REVIEW
+  APPROVED
+  REJECTED
+  PAID
+  SHIPPED
+  DELIVERED
+}
+
+enum DocumentType {
+  PI
+  PACKING_LIST
+}
+
+enum RiskLevel {
+  none
+  low
+  medium
+  high
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         Role     @default(CUSTOMER)
+  createdAt    DateTime @default(now())
+
+  orders    Order[]
+  approvals Approval[]
+}
+
+model Order {
+  id              String       @id @default(cuid())
+  userId          String
+  originCity      String
+  destinationCity String
+  shippingType    ShippingType
+  serviceType     ServiceType
+  status          OrderStatus  @default(DRAFT)
+  totalPriceUsd   Float        @default(0)
+  totalPriceIrr   Float        @default(0)
+  depositAmount   Float        @default(0)
+  finalAmount     Float        @default(0)
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  shipments Shipment[]
+  documents Document[]
+  approval  Approval?
+
+  @@index([userId])
+  @@index([status])
+}
+
+model Shipment {
+  id          String    @id @default(cuid())
+  orderId     String
+  cargoName   String
+  hsCode      String?
+  quantity    Int       @default(1)
+  netWeight   Float     @default(0)
+  grossWeight Float     @default(0)
+  lengthCm    Float     @default(0)
+  widthCm     Float     @default(0)
+  heightCm    Float     @default(0)
+  cbm         Float     @default(0)
+  isDangerous Boolean   @default(false)
+  riskLevel   RiskLevel @default(none)
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId])
+}
+
+model Document {
+  id            String       @id @default(cuid())
+  orderId       String
+  fileType      DocumentType
+  filePath      String
+  extractedJson Json?
+  createdAt     DateTime     @default(now())
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId])
+}
+
+model PricingRule {
+  id             String       @id @default(cuid())
+  originCity     String
+  serviceType    ServiceType
+  shippingType   ShippingType
+  baseRatePerCbm Float
+  minCharge      Float        @default(0)
+  cargoFactor    Float        @default(1)
+  dangerFactor   Float        @default(1.5)
+
+  @@unique([originCity, serviceType, shippingType])
+}
+
+model Approval {
+  id               String   @id @default(cuid())
+  orderId          String   @unique
+  expertId         String
+  approvedPriceUsd Float
+  notes            String?
+  approvedAt       DateTime @default(now())
+
+  order  Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  expert User  @relation(fields: [expertId], references: [id])
+}
+
+model SystemSetting {
+  id    String @id @default(cuid())
+  key   String @unique
+  value String
+}

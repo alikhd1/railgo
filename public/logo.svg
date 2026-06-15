@@ -1,0 +1,18 @@
+<svg width="300" height="72" viewBox="0 0 300 72" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="RailGo">
+  <!-- speed / container bars -->
+  <rect x="0" y="24" width="20" height="6" rx="3" fill="#0F4C81"/>
+  <rect x="0" y="35" width="30" height="6" rx="3" fill="#F26A1B"/>
+  <rect x="0" y="46" width="20" height="6" rx="3" fill="#0F4C81"/>
+  <!-- locomotive body -->
+  <path d="M36 52 L36 31 Q36 20 49 18 Q73 13 99 18 Q124 23 140 41 Q145 47 138 52 Z" fill="#0F4C81"/>
+  <!-- windscreen -->
+  <path d="M60 24 Q73 20 90 24 L96 33 L55 33 Z" fill="#F26A1B"/>
+  <!-- headlight -->
+  <circle cx="131" cy="45" r="3.2" fill="#F26A1B"/>
+  <!-- rail -->
+  <rect x="30" y="56" width="116" height="4" rx="2" fill="#0F4C81"/>
+  <!-- wordmark -->
+  <text x="156" y="49" font-family="Arial, Helvetica, sans-serif" font-size="44" font-weight="800" letter-spacing="-1">
+    <tspan fill="#0F4C81">Rail</tspan><tspan fill="#F26A1B">Go</tspan>
+  </text>
+</svg>
